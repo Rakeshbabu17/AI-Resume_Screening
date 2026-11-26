@@ -19,7 +19,7 @@ import shutil
 import uuid
 import re
 
-from .database import get_db
+from .database import Base, engine, get_db
 from .models import Candidate, Resume, Job, ResumeAnalysis
 
 from .resume_parser import extract_resume_text
@@ -34,6 +34,12 @@ app = FastAPI(
     title="AI Resume Screening API",
     version="2.5.0"
 )
+
+
+# CREATE DATABASE TABLES ON APPLICATION STARTUP
+@app.on_event("startup")
+def create_database_tables():
+    Base.metadata.create_all(bind=engine)
 
 
 # CORS CONFIGURATION
@@ -332,7 +338,7 @@ def create_job(
 
         raise HTTPException(
             status_code=500,
-            detail="An error occurred while creating the job."
+            detail="An error occurred while creating a job."
         )
 
 
