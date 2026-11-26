@@ -1,0 +1,588 @@
+
+/* ==========================================
+   CLASSIC CORPORATE THEME
+========================================== */
+
+:root {
+    --primary: #183153;
+    --primary-dark: #10243d;
+    --accent: #c49a4a;
+    --background: #f5f3ee;
+    --surface: #ffffff;
+    --text: #263445;
+    --muted: #77818d;
+    --border: #e5e1d8;
+    --success: #287a58;
+    --danger: #c0392b;
+    --shadow: 0 5px 20px rgba(24, 49, 83, 0.07);
+}
+
+/* ==========================================
+   GLOBAL STYLES
+========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
+}
+
+/* ==========================================
+   NAVIGATION BAR
+========================================== */
+
+.navbar.bg-dark {
+    background-color: var(--primary-dark) !important;
+    padding: 17px 25px;
+    border-bottom: 3px solid var(--accent);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+}
+
+.navbar-brand {
+    color: #ffffff !important;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.navbar-brand svg {
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   MAIN CONTAINER
+========================================== */
+
+.container {
+    width: 100%;
+    max-width: 1320px;
+}
+
+.container.mt-4 {
+    padding-top: 12px;
+    padding-bottom: 35px;
+}
+
+/* ==========================================
+   HEADINGS
+========================================== */
+
+h2,
+h4,
+h5 {
+    color: var(--primary);
+    font-weight: 650;
+    letter-spacing: 0.2px;
+}
+
+h2 {
+    font-size: 29px;
+    margin-bottom: 25px !important;
+}
+
+.card h4,
+.card h5 {
+    padding-left: 0;
+    border-left: none;
+    line-height: 1.4;
+}
+
+.card h4 {
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+.card h5 {
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+.text-muted {
+    color: var(--muted) !important;
+}
+
+/* ==========================================
+   DASHBOARD STATISTICS
+========================================== */
+
+.container > .row.mb-4 {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: calc(-0.5 * var(--bs-gutter-x));
+    margin-right: calc(-0.5 * var(--bs-gutter-x));
+    gap: 0;
+}
+
+.container > .row.mb-4 > div {
+    width: 50%;
+    max-width: 50%;
+    padding-left: calc(var(--bs-gutter-x) * 0.5);
+    padding-right: calc(var(--bs-gutter-x) * 0.5);
+    margin-bottom: 1rem !important;
+    min-width: 0;
+}
+
+.dashboard-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 10px;
+    min-height: 145px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 24px rgba(24, 49, 83, 0.12);
+}
+
+.dashboard-card h6 {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.dashboard-card h2 {
+    color: var(--primary);
+    font-size: 34px;
+    font-weight: 700;
+    margin-top: 8px;
+    margin-bottom: 0 !important;
+}
+
+/* ==========================================
+   GENERAL CARDS
+========================================== */
+
+.card {
+    width: 100%;
+    max-width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+}
+
+.card.p-4 {
+    padding: 28px !important;
+    margin-bottom: 28px !important;
+}
+
+.card:not(.dashboard-card) {
+    border-top: 3px solid var(--primary);
+}
+
+/* ==========================================
+   COMPACT UPLOAD DROP ZONE
+========================================== */
+
+.upload-drop-zone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 170px;
+    padding: 14px 20px;
+    text-align: center;
+    background: #fafbfd;
+    border: 2px dashed #bdc8d5;
+    border-radius: 10px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.upload-drop-zone:hover,
+.upload-drop-zone.drag-active {
+    background: #f0f4fa;
+    border-color: var(--primary);
+}
+
+/* Upload Icon */
+
+.upload-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+    color: var(--primary);
+    background: #eaf0f7;
+    border-radius: 50%;
+}
+
+.upload-icon svg {
+    width: 30px;
+    height: 30px;
+}
+
+/* Upload Text */
+
+.upload-drop-zone h5 {
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.upload-drop-zone p {
+    margin-bottom: 8px !important;
+    font-size: 13px;
+}
+
+.upload-drop-zone .upload-hint {
+    margin-top: 7px !important;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.upload-drop-zone .btn {
+    min-width: 145px;
+    padding: 8px 18px;
+}
+
+/* ==========================================
+   SELECTED FILES SECTION
+========================================== */
+
+.selected-files-section {
+    margin-top: 22px;
+}
+
+.selected-files-section h6 {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.file-count {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.selected-files-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+}
+
+.selected-file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+    background: #fafbfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.selected-file-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.file-type-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 45px;
+    height: 42px;
+    color: var(--primary);
+    background: #eaf0f7;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.file-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.file-name {
+    overflow-wrap: anywhere;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.file-size {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.remove-file-btn {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    color: var(--danger);
+    background: transparent;
+    border: 1px solid #e6c6c2;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.remove-file-btn:hover {
+    background: #fff0ee;
+}
+
+.remove-file-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   UPLOAD STATUS MESSAGES
+========================================== */
+
+.upload-message {
+    padding: 12px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.upload-message[hidden] {
+    display: none !important;
+}
+
+.upload-message.success {
+    color: #216344;
+    background: #eaf6ef;
+    border: 1px solid #b8dfc8;
+}
+
+.upload-message.error {
+    color: #a12d24;
+    background: #fff0ee;
+    border: 1px solid #efc5c0;
+}
+
+.upload-message.info {
+    color: #24527a;
+    background: #edf5fc;
+    border: 1px solid #c5dced;
+}
+
+/* ==========================================
+   FORM LABELS AND INPUTS
+========================================== */
+
+.form-label {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.form-control {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 14px;
+    color: var(--text);
+    background-color: #ffffff;
+    border: 1px solid #d8dce2;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.form-control::placeholder {
+    color: #a0a7b0;
+}
+
+.form-control:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(196, 154, 74, 0.14);
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.btn {
+    padding: 11px 22px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.btn-outline-primary {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-outline-primary:hover {
+    color: #ffffff;
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-success {
+    background-color: var(--success);
+    border-color: var(--success);
+}
+
+.btn-success:hover {
+    background-color: #1f6045;
+    border-color: #1f6045;
+}
+
+.btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   CANDIDATE RESULTS TABLE
+========================================== */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.table {
+    margin-bottom: 0;
+    vertical-align: middle;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.table thead th {
+    background-color: var(--primary) !important;
+    color: #ffffff !important;
+    padding: 15px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-color: #344d6b;
+}
+
+.table tbody td {
+    padding: 13px 12px;
+    border-color: var(--border);
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: #f8f7f3;
+}
+
+.table tbody tr:hover > * {
+    background-color: #f1eee5;
+}
+
+/* ==========================================
+   SCORING INFORMATION
+========================================== */
+
+ul {
+    padding-left: 22px;
+}
+
+li {
+    margin-bottom: 7px;
+}
+
+/* ==========================================
+   TABLET RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 991px) {
+    .container {
+        max-width: 100%;
+    }
+
+    .card.p-4 {
+        padding: 22px !important;
+    }
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 576px) {
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .container > .row.mb-4 > div {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .navbar {
+        padding: 13px 15px !important;
+    }
+
+    .navbar-brand {
+        font-size: 18px;
+    }
+
+    h2 {
+        font-size: 24px;
+    }
+
+    h4 {
+        font-size: 19px;
+    }
+
+    .card.p-4 {
+        padding: 17px !important;
+    }
+
+    .dashboard-card {
+        min-height: 125px;
+    }
+
+    .upload-drop-zone {
+        min-height: 160px;
+        padding: 12px;
+    }
+
+    .selected-file-item {
+        align-items: flex-start;
+    }
+
+    .table {
+        min-width: 850px;
+    }
+}
