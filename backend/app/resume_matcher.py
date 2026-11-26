@@ -7,7 +7,6 @@ from sklearn.metrics.pairwise import cosine_similarity
 from .skills import SKILL_ALIASES
 
 
-# Headings that identify the required technical skills section.
 REQUIRED_SECTION_HEADINGS = {
     "required skills",
     "technical skills",
@@ -17,16 +16,27 @@ REQUIRED_SECTION_HEADINGS = {
     "required technical skills",
 }
 
-# Headings that indicate the end of the required skills section.
-OTHER_SECTION_HEADINGS = {
+RESPONSIBILITY_SECTION_HEADINGS = {
+    "responsibilities",
+    "job responsibilities",
+    "key responsibilities",
+    "roles and responsibilities",
+    "role and responsibilities",
+    "what you will do",
+    "what you'll do",
+}
+
+PREFERRED_SECTION_HEADINGS = {
     "preferred skills",
     "preferable skills",
     "good to have skills",
     "nice to have skills",
     "optional skills",
+    "preferred qualifications",
+}
+
+OTHER_SECTION_HEADINGS = {
     "qualifications",
-    "responsibilities",
-    "job responsibilities",
     "about the role",
     "about the job",
     "job description",
@@ -35,92 +45,86 @@ OTHER_SECTION_HEADINGS = {
     "education",
     "what we offer",
     "benefits",
+    "preferred experience",
 }
 
 
 def normalize_heading(line):
-    """
-    Normalize a job description line so Markdown
-    formatting and punctuation do not affect heading detection.
-    """
     line = line.strip()
-
     line = re.sub(r"^#+\s*", "", line)
     line = re.sub(r"^\*+", "", line)
     line = re.sub(r"\*+$", "", line)
     line = re.sub(r"^[-•]\s*", "", line)
-
     line = line.strip().rstrip(":").strip()
 
     return line.lower()
 
 
-def extract_required_section(job_description):
+def extract_job_sections(job_description):
     """
-    Extract only the required skills section when an
-    explicit required section is available.
-
-    If no required section exists, use the complete
-    description after excluding preferred-skill sections.
+    Extract required skills and responsibilities separately.
+    Also retain a fallback description excluding preferred sections.
     """
 
     lines = job_description.splitlines()
 
     required_lines = []
+    responsibility_lines = []
     fallback_lines = []
 
-    inside_required_section = False
-    required_section_found = False
-    inside_preferred_section = False
+    current_section = "other"
+
+    required_found = False
+    responsibility_found = False
 
     for line in lines:
         heading = normalize_heading(line)
 
         if heading in REQUIRED_SECTION_HEADINGS:
-            inside_required_section = True
-            required_section_found = True
-            inside_preferred_section = False
+            current_section = "required"
+            required_found = True
+            continue
+
+        if heading in RESPONSIBILITY_SECTION_HEADINGS:
+            current_section = "responsibilities"
+            responsibility_found = True
+            continue
+
+        if heading in PREFERRED_SECTION_HEADINGS:
+            current_section = "excluded"
             continue
 
         if heading in OTHER_SECTION_HEADINGS:
-            inside_required_section = False
-
-            if heading in {
-                "preferred skills",
-                "preferable skills",
-                "good to have skills",
-                "nice to have skills",
-                "optional skills",
-            }:
-                inside_preferred_section = True
-            else:
-                inside_preferred_section = False
-
+            current_section = "other"
             continue
 
-        if inside_required_section:
+        if current_section == "required":
             required_lines.append(line)
 
-        if not inside_preferred_section:
+        elif current_section == "responsibilities":
+            responsibility_lines.append(line)
+
+        if current_section != "excluded":
             fallback_lines.append(line)
 
-    if required_section_found:
-        return "\n".join(required_lines)
-
-    return "\n".join(fallback_lines)
+    return {
+        "required_text": "\n".join(required_lines),
+        "responsibility_text": "\n".join(responsibility_lines),
+        "fallback_text": "\n".join(fallback_lines),
+        "required_found": required_found,
+        "responsibility_found": responsibility_found,
+    }
 
 
 def extract_required_skills(job_description):
-    """
-    Extract supported skills from the required skills section.
+    sections = extract_job_sections(job_description)
 
-    Preferred skills are excluded when section headings
-    are clearly identified.
-    """
+    if sections["required_found"]:
+        skill_text = sections["required_text"]
+    else:
+        skill_text = sections["fallback_text"]
 
-    skill_text = extract_required_section(
-        job_description
-    ).lower()
+    skill_text = skill_text.lower()
 
     found_skills = []
 
@@ -137,6 +141,28 @@ def extract_required_skills(job_description):
                 break
 
     return found_skills
+
+
+def extract_relevant_job_text(job_description):
+    """
+    Build text for similarity scoring using required skills
+    and responsibilities, excluding preferred sections.
+    """
+
+    sections = extract_job_sections(job_description)
+
+    relevant_parts = []
+
+    if sections["required_text"].strip():
+        relevant_parts.append(sections["required_text"])
+
+    if sections["responsibility_text"].strip():
+        relevant_parts.append(sections["responsibility_text"])
+
+    if relevant_parts:
+        return "\n".join(relevant_parts)
+
+    return sections["fallback_text"]
 
 
 def calculate_skill_match(candidate_skills, required_skills):
@@ -169,10 +195,17 @@ def calculate_skill_match(candidate_skills, required_skills):
 
 
 def calculate_text_similarity(resume_text, job_description):
-    if not resume_text.strip() or not job_description.strip():
+    relevant_job_text = extract_relevant_job_text(
+        job_description
+    )
+
+    if not resume_text.strip() or not relevant_job_text.strip():
         return 0.0
 
-    documents = [resume_text, job_description]
+    documents = [
+        resume_text,
+        relevant_job_text
+    ]
 
     vectorizer = TfidfVectorizer(
         stop_words="english"
