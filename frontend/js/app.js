@@ -5,8 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // API CONFIGURATION
     // ==========================================
 
-    const API_URL = "http://127.0.0.1:8001";
-
+   const API_URL = "https://ai-resume-screening-gj82.onrender.com";
 
     // ==========================================
     // DASHBOARD ELEMENTS
