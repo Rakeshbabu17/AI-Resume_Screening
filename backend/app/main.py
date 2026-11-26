@@ -43,7 +43,8 @@ app.add_middleware(
         "http://127.0.0.1:5500",
         "http://localhost:5500",
         "http://127.0.0.1:5501",
-        "http://localhost:5501"
+        "http://localhost:5501",
+        "https://ai-resumescreening-frontend.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -462,7 +463,7 @@ def delete_job(
 
         raise HTTPException(
             status_code=500,
-            detail="An error occurred while deleting the job."
+            detail="An error occurred while deleting a job."
         )
 
 
