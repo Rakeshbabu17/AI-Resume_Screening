@@ -8,6 +8,7 @@ from fastapi import (
     Depends
 )
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from sqlalchemy.orm import Session
@@ -20,7 +21,8 @@ import uuid
 import re
 
 from .database import Base, engine, get_db
-from .models import Candidate, Resume, Job, ResumeAnalysis
+from .models import Candidate, Resume, Job, ResumeAnalysis, User
+from .auth import router as auth_router
 
 from .resume_parser import extract_resume_text
 from .candidate_extractor import extract_candidate_information
@@ -34,7 +36,7 @@ app = FastAPI(
     title="AI Resume Screening API",
     version="2.5.0"
 )
-
+app.include_router(auth_router)
 
 # CREATE DATABASE TABLES ON APPLICATION STARTUP
 @app.on_event("startup")
@@ -175,6 +177,248 @@ def get_all_resumes(
     }
 
 
+
+# Get individual resume details by ID
+@app.get("/api/resumes/{resume_id}")
+def get_resume_by_id(
+    resume_id: int,
+    db: Session = Depends(get_db)
+):
+    resume = db.query(Resume).filter(
+        Resume.resume_id == resume_id
+    ).first()
+
+    if resume is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Resume not found"
+        )
+
+    candidate = db.query(Candidate).filter(
+        Candidate.candidate_id == resume.candidate_id
+    ).first()
+
+    analyses = db.query(ResumeAnalysis).filter(
+        ResumeAnalysis.resume_id == resume_id
+    ).all()
+
+    return {
+        "resume_id": resume.resume_id,
+        "candidate_id": resume.candidate_id,
+        "candidate_name": candidate.full_name if candidate else None,
+        "email": candidate.email if candidate else None,
+        "phone": candidate.phone if candidate else None,
+        "filename": resume.original_filename,
+        "file_type": resume.file_type,
+        "uploaded_at": resume.uploaded_at,
+        "analysis_history": [
+            {
+                "analysis_id": item.analysis_id,
+                "job_id": item.job_id,
+                "skill_match_percentage": item.skill_match_percentage,
+                "text_similarity_percentage": item.text_similarity_percentage,
+                "overall_match_percentage": item.overall_match_percentage,
+                "matched_skills": item.matched_skills,
+                "missing_skills": item.missing_skills,
+                "analyzed_at": item.analyzed_at
+            }
+            for item in analyses
+        ]
+    }
+
+# Download an uploaded resume
+@app.get("/api/resumes/{resume_id}/download")
+def download_resume(
+    resume_id: int,
+    db: Session = Depends(get_db)
+):
+    # Find resume in database
+    resume = db.query(Resume).filter(
+        Resume.resume_id == resume_id
+    ).first()
+
+    if resume is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Resume not found."
+        )
+
+    # Find the physical file
+    file_path = UPLOAD_DIR / resume.stored_filename
+
+    if not file_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Resume file not found on server."
+        )
+
+    # Return file for download
+    return FileResponse(
+        path=str(file_path),
+        filename=resume.original_filename
+    )
+# Get all candidates
+@app.get("/api/candidates")
+def get_all_candidates(
+    search: Optional[str] = None,
+    db: Session = Depends(get_db)
+):
+    query = db.query(Candidate)
+
+    # Search by candidate name or email
+    if search and search.strip():
+        search_value = f"%{search.strip()}%"
+
+        query = query.filter(
+            or_(
+                Candidate.full_name.ilike(search_value),
+                Candidate.email.ilike(search_value)
+            )
+        )
+
+    candidates = query.order_by(
+        Candidate.created_at.desc(),
+        Candidate.candidate_id.desc()
+    ).all()
+
+    candidate_list = []
+
+    for candidate in candidates:
+
+        resumes = db.query(Resume).filter(
+            Resume.candidate_id == candidate.candidate_id
+        ).order_by(
+            Resume.uploaded_at.desc()
+        ).all()
+
+        candidate_list.append({
+            "candidate_id": candidate.candidate_id,
+            "full_name": candidate.full_name,
+            "email": candidate.email,
+            "phone": candidate.phone,
+            "created_at": candidate.created_at,
+            "total_resumes": len(resumes),
+            "resumes": [
+                {
+                    "resume_id": resume.resume_id,
+                    "original_filename": resume.original_filename,
+                    "file_type": resume.file_type,
+                    "uploaded_at": resume.uploaded_at
+                }
+                for resume in resumes
+            ]
+        })
+
+    return {
+        "total_candidates": len(candidate_list),
+        "search_query": search,
+        "candidates": candidate_list
+    }
+
+# Get resume analysis history
+@app.get("/api/analysis-history")
+def get_analysis_history(
+    db: Session = Depends(get_db)
+):
+    analysis_records = db.query(
+        ResumeAnalysis,
+        Resume,
+        Candidate,
+        Job
+    ).join(
+        Resume,
+        ResumeAnalysis.resume_id == Resume.resume_id
+    ).join(
+        Candidate,
+        Resume.candidate_id == Candidate.candidate_id
+    ).join(
+        Job,
+        ResumeAnalysis.job_id == Job.job_id
+    ).order_by(
+        ResumeAnalysis.analyzed_at.desc()
+    ).all()
+
+    history = []
+
+    for analysis, resume, candidate, job in analysis_records:
+        history.append({
+            "analysis_id": analysis.analysis_id,
+            "resume_id": resume.resume_id,
+            "candidate_id": candidate.candidate_id,
+            "candidate_name": candidate.full_name,
+            "email": candidate.email,
+            "filename": resume.original_filename,
+            "job_id": job.job_id,
+            "job_title": job.job_title,
+            "skill_match_percentage": analysis.skill_match_percentage,
+            "text_similarity_percentage": analysis.text_similarity_percentage,
+            "overall_match_percentage": analysis.overall_match_percentage,
+            "matched_skills": analysis.matched_skills,
+            "missing_skills": analysis.missing_skills,
+            "analyzed_at": analysis.analyzed_at
+        })
+
+    return {
+        "total_analyses": len(history),
+        "analysis_history": history
+    }
+
+# Get statistics for a specific job
+@app.get("/api/jobs/{job_id}/statistics")
+def get_job_statistics(
+    job_id: int,
+    db: Session = Depends(get_db)
+):
+    # Check whether the job exists
+    job = db.query(Job).filter(
+        Job.job_id == job_id
+    ).first()
+
+    if job is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Job not found."
+        )
+
+    # Calculate statistics for this job
+    statistics = db.query(
+        func.count(ResumeAnalysis.analysis_id),
+        func.avg(ResumeAnalysis.skill_match_percentage),
+        func.avg(ResumeAnalysis.text_similarity_percentage),
+        func.avg(ResumeAnalysis.overall_match_percentage),
+        func.max(ResumeAnalysis.overall_match_percentage),
+        func.min(ResumeAnalysis.overall_match_percentage)
+    ).filter(
+        ResumeAnalysis.job_id == job_id
+    ).one()
+
+    total_analyses = statistics[0] or 0
+
+    return {
+        "job_id": job.job_id,
+        "job_title": job.job_title,
+        "total_analyses": total_analyses,
+        "average_skill_match_percentage": (
+            round(float(statistics[1]), 2)
+            if statistics[1] is not None else 0
+        ),
+        "average_text_similarity_percentage": (
+            round(float(statistics[2]), 2)
+            if statistics[2] is not None else 0
+        ),
+        "average_overall_match_percentage": (
+            round(float(statistics[3]), 2)
+            if statistics[3] is not None else 0
+        ),
+        "highest_overall_match_percentage": (
+            round(float(statistics[4]), 2)
+            if statistics[4] is not None else None
+        ),
+        "lowest_overall_match_percentage": (
+            round(float(statistics[5]), 2)
+            if statistics[5] is not None else None
+        )
+    }
 # Delete a resume
 @app.delete("/api/resumes/{resume_id}")
 def delete_resume(

@@ -8,6 +8,7 @@ from sqlalchemy import (
     ForeignKey,
     Numeric,
     CheckConstraint,
+    Boolean,
     text
 )
 
@@ -171,4 +172,44 @@ class ResumeAnalysis(Base):
     job = relationship(
         "Job",
         back_populates="analyses"
+    )
+
+
+# 5. Users table
+class User(Base):
+
+    __tablename__ = "users"
+
+    user_id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    full_name = Column(
+        String(150),
+        nullable=False
+    )
+
+    email = Column(
+        String(255),
+        unique=True,
+        index=True,
+        nullable=False
+    )
+
+    hashed_password = Column(
+        String(255),
+        nullable=False
+    )
+
+    is_active = Column(
+        Boolean,
+        default=True,
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime,
+        server_default=text("CURRENT_TIMESTAMP")
     )
