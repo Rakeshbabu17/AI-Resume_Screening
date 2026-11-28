@@ -91,6 +91,12 @@ class Resume(Base):
     )
 
     file_type = Column(String(20))
+    content_hash = Column(
+        String(64),
+        nullable=True,
+        unique=True,
+        index=True
+    )
 
     uploaded_at = Column(
         DateTime,

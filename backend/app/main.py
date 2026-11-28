@@ -1,4 +1,3 @@
-
 from fastapi import (
     FastAPI,
     UploadFile,
@@ -10,7 +9,7 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-
+import hashlib
 from sqlalchemy.orm import Session
 from sqlalchemy import func, distinct, or_
 
@@ -22,7 +21,7 @@ import re
 
 from .database import Base, engine, get_db
 from .models import Candidate, Resume, Job, ResumeAnalysis, User
-from .auth import router as auth_router
+from .auth import router as auth_router, get_current_user
 
 from .resume_parser import extract_resume_text
 from .candidate_extractor import extract_candidate_information
@@ -721,36 +720,56 @@ def delete_job(
 # RESUME UPLOAD
 # ==================================================
 
+
 @app.post("/api/upload-resumes")
 async def upload_resumes(
     files: List[UploadFile] = File(...),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
 
     uploaded_files = []
     saved_paths = []
-
-    for file in files:
-
-        if not file.filename:
-            raise HTTPException(
-                status_code=400,
-                detail="A file has no filename."
-            )
-
-        extension = Path(file.filename).suffix.lower()
-
-        if extension not in ALLOWED_EXTENSIONS:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Unsupported file format: {file.filename}"
-            )
+    skipped_files = []
 
     try:
 
         for file in files:
 
+            if not file.filename:
+                raise HTTPException(
+                    status_code=400,
+                    detail="A file has no filename."
+                )
+
             extension = Path(file.filename).suffix.lower()
+
+            if extension not in ALLOWED_EXTENSIONS:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Unsupported file format: {file.filename}"
+                )
+
+        for file in files:
+
+            extension = Path(file.filename).suffix.lower()
+
+            # Read file contents and calculate SHA-256 hash.
+            file_content = await file.read()
+            content_hash = hashlib.sha256(file_content).hexdigest()
+
+            # Check whether identical file already exists.
+            existing_resume = db.query(Resume).filter(
+                Resume.content_hash == content_hash
+            ).first()
+
+            if existing_resume:
+                skipped_files.append({
+                    "filename": file.filename,
+                    "status": "duplicate",
+                    "message": "This resume has already been uploaded."
+                })
+                continue
 
             saved_filename = (
                 f"{uuid.uuid4().hex}{extension}"
@@ -759,7 +778,7 @@ async def upload_resumes(
             file_path = UPLOAD_DIR / saved_filename
 
             with file_path.open("wb") as buffer:
-                shutil.copyfileobj(file.file, buffer)
+                buffer.write(file_content)
 
             saved_paths.append(file_path)
 
@@ -782,7 +801,8 @@ async def upload_resumes(
                 candidate_id=candidate.candidate_id,
                 original_filename=file.filename,
                 stored_filename=saved_filename,
-                file_type=extension.replace(".", "")
+                file_type=extension.replace(".", ""),
+                content_hash=content_hash
             )
 
             db.add(resume)
@@ -800,9 +820,11 @@ async def upload_resumes(
         db.commit()
 
         return {
-            "message": "Resumes uploaded and saved successfully.",
+            "message": "Resume upload process completed.",
             "total_files": len(uploaded_files),
-            "files": uploaded_files
+            "files": uploaded_files,
+            "skipped_files": skipped_files,
+            "total_skipped": len(skipped_files)
         }
 
     except Exception as error:
@@ -829,6 +851,7 @@ async def upload_resumes(
             await file.close()
 
 
+
 # ==================================================
 # RESUME ANALYSIS
 # ==================================================
@@ -838,6 +861,7 @@ async def analyze_resumes(
     job_description: str = Form(...),
     file_ids: List[str] = Form(...),
     job_title: Optional[str] = Form(None),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
 
