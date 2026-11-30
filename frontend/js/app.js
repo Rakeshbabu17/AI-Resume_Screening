@@ -1,5 +1,60 @@
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
+    // ==========================================
+    // AUTHENTICATION CHECK
+    // ==========================================
+
+    const accessToken = localStorage.getItem("access_token");
+
+    if (!accessToken) {
+        window.location.replace("login.html");
+        return;
+    }
+        // Verify token with backend
+    try {
+        const authResponse = await fetch(
+            "https://ai-resume-screening-gj82.onrender.com/api/auth/me",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${accessToken}`
+                }
+            }
+        );
+
+        if (!authResponse.ok) {
+            localStorage.removeItem("access_token");
+            localStorage.removeItem("user");
+            window.location.replace("login.html");
+            return;
+        }
+
+        const currentUser = await authResponse.json();
+        console.log("Authenticated user:", currentUser);
+        // Display logged-in user's name
+const loggedInUser = document.getElementById("loggedInUser");
+
+if (loggedInUser) {
+    loggedInUser.textContent = `Welcome, ${currentUser.full_name}`;
+}
+
+// Logout functionality
+const logoutBtn = document.getElementById("logoutBtn");
+
+if (logoutBtn) {
+    logoutBtn.addEventListener("click", function () {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("user");
+
+        window.location.replace("login.html");
+    });
+}
+
+    } catch (error) {
+        console.error("Authentication verification failed:", error);
+        alert("Unable to verify your login. Please check your internet connection.");
+        return;
+    }
 
     // ==========================================
     // API CONFIGURATION
@@ -492,6 +547,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 `${API_URL}/api/upload-resumes`,
                 {
                     method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${localStorage.getItem("access_token")}`
+                    },
                     body: formData
                 }
             );
@@ -624,6 +682,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 `${API_URL}/api/analyze-resumes`,
                 {
                     method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${localStorage.getItem("access_token")}`
+                    },
                     body: formData
                 }
             );
