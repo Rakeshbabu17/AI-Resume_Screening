@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     // API CONFIGURATION
     // ==========================================
 
-    const API_URL = "http://127.0.0.1:8000";
+    const API_URL = "https://ai-resume-screening-gj82.onrender.com";
 
     const accessToken = localStorage.getItem("access_token");
 
