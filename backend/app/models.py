@@ -1,4 +1,3 @@
-
 from sqlalchemy import (
     Column,
     Integer,
@@ -9,6 +8,7 @@ from sqlalchemy import (
     Numeric,
     CheckConstraint,
     Boolean,
+    UniqueConstraint,
     text
 )
 
@@ -34,6 +34,11 @@ class Job(Base):
 
     analyses = relationship(
         "ResumeAnalysis",
+        back_populates="job"
+    )
+
+    screening_sessions = relationship(
+        "ScreeningSession",
         back_populates="job"
     )
 
@@ -91,10 +96,12 @@ class Resume(Base):
     )
 
     file_type = Column(String(20))
+
+    # Hash is not globally unique.
+    # Duplicate checking is session-specific.
     content_hash = Column(
         String(64),
         nullable=True,
-        unique=True,
         index=True
     )
 
@@ -110,6 +117,11 @@ class Resume(Base):
 
     analyses = relationship(
         "ResumeAnalysis",
+        back_populates="resume"
+    )
+
+    screening_sessions = relationship(
+        "ScreeningSessionResume",
         back_populates="resume"
     )
 
@@ -218,4 +230,113 @@ class User(Base):
     created_at = Column(
         DateTime,
         server_default=text("CURRENT_TIMESTAMP")
+    )
+
+    screening_sessions = relationship(
+        "ScreeningSession",
+        back_populates="user"
+    )
+
+
+# 6. Screening sessions table
+class ScreeningSession(Base):
+
+    __tablename__ = "screening_sessions"
+
+    session_id = Column(
+        String(36),
+        primary_key=True,
+        index=True
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.user_id"),
+        nullable=False,
+        index=True
+    )
+
+    job_id = Column(
+        Integer,
+        ForeignKey("jobs.job_id"),
+        nullable=True
+    )
+
+    created_at = Column(
+        DateTime,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
+
+    user = relationship(
+        "User",
+        back_populates="screening_sessions"
+    )
+
+    job = relationship(
+        "Job",
+        back_populates="screening_sessions"
+    )
+
+    resumes = relationship(
+        "ScreeningSessionResume",
+        back_populates="screening_session",
+        cascade="all, delete-orphan"
+    )
+
+
+# 7. Screening session resume mapping table
+class ScreeningSessionResume(Base):
+
+    __tablename__ = "screening_session_resumes"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "session_id",
+            "content_hash",
+            name="uq_session_resume_content_hash"
+        ),
+        UniqueConstraint(
+            "session_id",
+            "resume_id",
+            name="uq_session_resume"
+        )
+    )
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    session_id = Column(
+        String(36),
+        ForeignKey("screening_sessions.session_id"),
+        nullable=False,
+        index=True
+    )
+
+    resume_id = Column(
+        Integer,
+        ForeignKey("resumes.resume_id"),
+        nullable=False
+    )
+
+    content_hash = Column(
+        String(64),
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
+
+    screening_session = relationship(
+        "ScreeningSession",
+        back_populates="resumes"
+    )
+
+    resume = relationship(
+        "Resume",
+        back_populates="screening_sessions"
     )

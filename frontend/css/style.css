@@ -1,6 +1,6 @@
 
 /* ==========================================
-   CLASSIC CORPORATE THEME
+   AI RESUME SCREENING - CORPORATE THEME
 ========================================== */
 
 :root {
@@ -17,9 +17,7 @@
     --shadow: 0 5px 20px rgba(24, 49, 83, 0.07);
 }
 
-/* ==========================================
-   GLOBAL STYLES
-========================================== */
+/* GLOBAL */
 
 * {
     margin: 0;
@@ -29,11 +27,36 @@
 
 html {
     scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #aeb8c4 transparent;
+}
+
+/* Thin scrollbar for the entire webpage (Chrome, Edge, Safari) */
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    width: 6px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+    background: #aeb8c4;
+    border-radius: 10px;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover {
+    background: #8290a0;
 }
 
 body {
     width: 100%;
-    max-width: 100%;
+    min-height: 100vh;
     overflow-x: hidden;
     background: var(--background);
     color: var(--text);
@@ -41,112 +64,276 @@ body {
     line-height: 1.6;
 }
 
-/* ==========================================
-   NAVIGATION BAR
-========================================== */
+/* APPLICATION LAYOUT */
 
-.navbar.bg-dark {
-    background-color: var(--primary-dark) !important;
-    padding: 17px 25px;
-    border-bottom: 3px solid var(--accent);
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
-}
-
-.navbar-brand {
-    color: #ffffff !important;
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-}
-
-.navbar-brand svg {
-    flex-shrink: 0;
-}
-
-/* ==========================================
-   MAIN CONTAINER
-========================================== */
-
-.container {
-    width: 100%;
-    max-width: 1320px;
-}
-
-.container.mt-4 {
-    padding-top: 12px;
-    padding-bottom: 35px;
-}
-
-/* ==========================================
-   HEADINGS
-========================================== */
-
-h2,
-h4,
-h5 {
-    color: var(--primary);
-    font-weight: 650;
-    letter-spacing: 0.2px;
-}
-
-h2 {
-    font-size: 29px;
-    margin-bottom: 25px !important;
-}
-
-.card h4,
-.card h5 {
-    padding-left: 0;
-    border-left: none;
-    line-height: 1.4;
-}
-
-.card h4 {
-    font-size: 21px;
-    margin-bottom: 18px;
-}
-
-.card h5 {
-    font-size: 19px;
-    margin-bottom: 15px;
-}
-
-.text-muted {
-    color: var(--muted) !important;
-}
-
-/* ==========================================
-   DASHBOARD STATISTICS
-========================================== */
-
-.container > .row.mb-4 {
+.app-layout {
     display: flex;
-    flex-wrap: wrap;
-    margin-left: calc(-0.5 * var(--bs-gutter-x));
-    margin-right: calc(-0.5 * var(--bs-gutter-x));
-    gap: 0;
+    min-height: 100vh;
+    width: 100%;
 }
 
-.container > .row.mb-4 > div {
-    width: 50%;
-    max-width: 50%;
-    padding-left: calc(var(--bs-gutter-x) * 0.5);
-    padding-right: calc(var(--bs-gutter-x) * 0.5);
-    margin-bottom: 1rem !important;
+/* SIDEBAR */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1000;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 245px;
+    min-height: 100vh;
+
+    background: var(--primary-dark);
+    color: #ffffff;
+
+    box-shadow: 3px 0 15px rgba(0, 0, 0, 0.08);
+}
+
+/* BRAND AND LOGO */
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-height: 72px;
+    padding: 14px 17px;
+
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 650;
+    white-space: nowrap;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+
+    background: transparent;
+    border-radius: 6px;
+}
+
+.brand-icon svg {
+    display: block;
+    width: 36px;
+    height: 36px;
+}
+
+/* SIDEBAR MENU */
+
+.sidebar-menu {
+    flex: 1;
+    padding: 23px 13px;
+    overflow: visible;
+}
+
+.menu-heading {
+    margin: 0 0 11px;
+    padding: 0 12px;
+
+    color: #9eacbd;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.account-heading {
+    margin-top: 29px;
+}
+
+/* NAVIGATION LINKS */
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 5px;
+
+    color: #d7dfeb;
+    text-decoration: none;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    border-radius: 7px;
+    transition: all 0.2s ease;
+}
+
+.sidebar-link i {
+    width: 19px;
+    font-size: 15px;
+    text-align: center;
+}
+
+.sidebar-link:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.10);
+}
+
+.sidebar-link.active {
+    color: #ffffff;
+    background: #294b72;
+    border-left: 3px solid var(--accent);
+}
+
+/* SIDEBAR USER */
+
+.sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sidebar-user > i {
+    font-size: 27px;
+    color: #d7dfeb;
+}
+
+.sidebar-user div {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
 }
 
+.sidebar-user strong {
+    color: #ffffff;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-user small {
+    color: #aebccc;
+    font-size: 10px;
+}
+
+/* MAIN CONTENT */
+
+.main-area {
+    width: calc(100% - 245px);
+    min-width: 0;
+    min-height: 100vh;
+    margin-left: 245px;
+}
+
+/* TOP HEADER */
+
+.top-header {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    min-height: 72px;
+    padding: 13px 30px;
+
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(24, 49, 83, 0.04);
+}
+
+.top-header h5 {
+    margin: 0;
+    color: var(--primary);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.top-header p {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#loggedInUser {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* DASHBOARD CONTENT */
+
+.dashboard-content {
+    width: 100%;
+    max-width: 1450px;
+    padding: 28px 30px 40px;
+    margin: 0 auto;
+}
+
+.dashboard-section {
+    margin-bottom: 23px;
+}
+
+.section-heading {
+    margin-bottom: 18px;
+    color: var(--primary);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+/* STATISTICS */
+
+.statistics-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-right: -12px;
+    margin-left: -12px;
+}
+
+.statistics-row > div {
+    width: 50%;
+    max-width: 50%;
+    padding-right: 12px;
+    padding-left: 12px;
+}
+
 .dashboard-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    min-height: 145px;
+    padding: 20px;
+
     background: var(--surface);
     border: 1px solid var(--border);
     border-top: 3px solid var(--accent);
     border-radius: 10px;
-    min-height: 145px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+
+    text-align: center;
     box-shadow: var(--shadow);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
 }
 
 .dashboard-card:hover {
@@ -154,61 +341,97 @@ h2 {
     box-shadow: 0 9px 24px rgba(24, 49, 83, 0.12);
 }
 
+.stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+    margin-bottom: 9px;
+
+    color: var(--primary);
+    background: #eaf0f7;
+    border-radius: 50%;
+
+    font-size: 19px;
+}
+
 .dashboard-card h6 {
+    margin-bottom: 5px;
     color: var(--muted);
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.5px;
     text-transform: uppercase;
 }
 
 .dashboard-card h2 {
+    margin: 0 !important;
     color: var(--primary);
-    font-size: 34px;
+    font-size: 32px;
     font-weight: 700;
-    margin-top: 8px;
-    margin-bottom: 0 !important;
 }
 
-/* ==========================================
-   GENERAL CARDS
-========================================== */
+/* DASHBOARD PANELS */
 
-.card {
+.dashboard-panel {
     width: 100%;
     max-width: 100%;
+
+    padding: 25px !important;
+    margin-bottom: 24px !important;
+
     background: var(--surface);
     border: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
     border-radius: 10px;
+
     box-shadow: var(--shadow);
 }
 
-.card.p-4 {
-    padding: 28px !important;
-    margin-bottom: 28px !important;
+.dashboard-panel h4,
+.dashboard-panel h5 {
+    color: var(--primary);
+    font-weight: 700;
+    line-height: 1.4;
 }
 
-.card:not(.dashboard-card) {
-    border-top: 3px solid var(--primary);
+.dashboard-panel h4 {
+    margin-bottom: 17px;
+    font-size: 20px;
 }
 
-/* ==========================================
-   COMPACT UPLOAD DROP ZONE
-========================================== */
+.dashboard-panel h5 {
+    margin-bottom: 14px;
+    font-size: 18px;
+}
+
+.text-muted {
+    color: var(--muted) !important;
+}
+
+/* UPLOAD DROP ZONE */
 
 .upload-drop-zone {
     position: relative;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 170px;
-    padding: 14px 20px;
+
+    min-height: 180px;
+    padding: 16px 20px;
+
     text-align: center;
+
     background: #fafbfd;
     border: 2px dashed #bdc8d5;
     border-radius: 10px;
-    transition: background 0.2s ease, border-color 0.2s ease;
+
+    transition: background 0.2s ease,
+                border-color 0.2s ease;
 }
 
 .upload-drop-zone:hover,
@@ -217,15 +440,15 @@ h2 {
     border-color: var(--primary);
 }
 
-/* Upload Icon */
-
 .upload-icon {
     display: flex;
     align-items: center;
     justify-content: center;
+
     width: 48px;
     height: 48px;
     margin-bottom: 8px;
+
     color: var(--primary);
     background: #eaf0f7;
     border-radius: 50%;
@@ -236,13 +459,11 @@ h2 {
     height: 30px;
 }
 
-/* Upload Text */
-
 .upload-drop-zone h5 {
+    margin-bottom: 4px;
     color: var(--primary);
     font-size: 16px;
     font-weight: 600;
-    margin-bottom: 4px;
 }
 
 .upload-drop-zone p {
@@ -252,8 +473,8 @@ h2 {
 
 .upload-drop-zone .upload-hint {
     margin-top: 7px !important;
-    font-size: 11px;
     color: var(--muted);
+    font-size: 11px;
 }
 
 .upload-drop-zone .btn {
@@ -261,9 +482,7 @@ h2 {
     padding: 8px 18px;
 }
 
-/* ==========================================
-   SELECTED FILES SECTION
-========================================== */
+/* SELECTED FILES */
 
 .selected-files-section {
     margin-top: 22px;
@@ -290,8 +509,10 @@ h2 {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+
     padding: 12px;
     margin-bottom: 8px;
+
     background: #fafbfd;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -309,11 +530,14 @@ h2 {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+
     width: 45px;
     height: 42px;
+
     color: var(--primary);
     background: #eaf0f7;
     border-radius: 6px;
+
     font-size: 11px;
     font-weight: 700;
 }
@@ -339,10 +563,12 @@ h2 {
 .remove-file-btn {
     flex-shrink: 0;
     padding: 5px 9px;
+
     color: var(--danger);
     background: transparent;
     border: 1px solid #e6c6c2;
     border-radius: 5px;
+
     font-size: 12px;
     cursor: pointer;
 }
@@ -356,9 +582,7 @@ h2 {
     cursor: not-allowed;
 }
 
-/* ==========================================
-   UPLOAD STATUS MESSAGES
-========================================== */
+/* UPLOAD MESSAGES */
 
 .upload-message {
     padding: 12px;
@@ -389,9 +613,7 @@ h2 {
     border: 1px solid #c5dced;
 }
 
-/* ==========================================
-   FORM LABELS AND INPUTS
-========================================== */
+/* FORM INPUTS */
 
 .form-label {
     color: var(--primary);
@@ -403,10 +625,13 @@ h2 {
     width: 100%;
     max-width: 100%;
     padding: 12px 14px;
+
     color: var(--text);
     background-color: #ffffff;
+
     border: 1px solid #d8dce2;
     border-radius: 7px;
+
     font-size: 14px;
 }
 
@@ -419,14 +644,12 @@ h2 {
     box-shadow: 0 0 0 3px rgba(196, 154, 74, 0.14);
 }
 
-/* ==========================================
-   BUTTONS
-========================================== */
+/* BUTTONS */
 
 .btn {
-    padding: 11px 22px;
+    padding: 10px 20px;
     border-radius: 7px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     transition: all 0.2s ease;
 }
@@ -467,13 +690,12 @@ h2 {
     cursor: not-allowed;
 }
 
-/* ==========================================
-   CANDIDATE RESULTS TABLE
-========================================== */
+/* CANDIDATE TABLE */
 
 .table-responsive {
     width: 100%;
     overflow-x: auto;
+
     border: 1px solid var(--border);
     border-radius: 8px;
 }
@@ -486,17 +708,20 @@ h2 {
 }
 
 .table thead th {
-    background-color: var(--primary) !important;
+    padding: 14px 12px;
+
     color: #ffffff !important;
-    padding: 15px 12px;
-    font-size: 13px;
+    background-color: var(--primary) !important;
+
+    border-color: #344d6b;
+
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
-    border-color: #344d6b;
 }
 
 .table tbody td {
-    padding: 13px 12px;
+    padding: 12px;
     border-color: var(--border);
 }
 
@@ -508,74 +733,220 @@ h2 {
     background-color: #f1eee5;
 }
 
-/* ==========================================
-   SCORING INFORMATION
-========================================== */
+/* SCORING INFORMATION */
 
-ul {
+.dashboard-panel ul {
     padding-left: 22px;
 }
 
-li {
+.dashboard-panel li {
     margin-bottom: 7px;
 }
 
-/* ==========================================
-   TABLET RESPONSIVE DESIGN
-========================================== */
+/* TABLET */
 
 @media (max-width: 991px) {
-    .container {
-        max-width: 100%;
+    .sidebar {
+        width: 215px;
     }
 
-    .card.p-4 {
-        padding: 22px !important;
+    .main-area {
+        width: calc(100% - 215px);
+        margin-left: 215px;
+    }
+
+    .sidebar-brand {
+        padding: 13px 12px;
+        font-size: 13px;
+    }
+
+    .dashboard-content {
+        padding: 23px 20px 30px;
+    }
+
+    .top-header {
+        padding: 13px 20px;
+    }
+
+    .dashboard-panel {
+        padding: 21px !important;
     }
 }
 
-/* ==========================================
-   MOBILE RESPONSIVE DESIGN
-========================================== */
+/* MOBILE AND SMALL TABLET */
 
-@media (max-width: 576px) {
-    .container {
-        padding-left: 15px;
-        padding-right: 15px;
+@media (max-width: 767px) {
+    .app-layout {
+        display: flex;
+        flex-direction: column;
     }
 
-    .container > .row.mb-4 > div {
+    .sidebar {
+        position: relative;
+        top: auto;
+        left: auto;
+        bottom: auto;
+
         width: 100%;
-        max-width: 100%;
+        min-height: auto;
     }
 
-    .navbar {
-        padding: 13px 15px !important;
+    .sidebar-brand {
+        min-height: 62px;
+        padding: 12px 17px;
+        font-size: 15px;
     }
 
-    .navbar-brand {
-        font-size: 18px;
+    .sidebar-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+
+        padding: 11px;
+        overflow: visible;
     }
 
-    h2 {
-        font-size: 24px;
+    .menu-heading {
+        width: 100%;
+        margin: 5px 0;
     }
 
-    h4 {
-        font-size: 19px;
+    .account-heading {
+        margin-top: 12px;
     }
 
-    .card.p-4 {
-        padding: 17px !important;
+    .sidebar-link {
+        width: auto;
+        margin: 0;
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .sidebar-link i {
+        font-size: 13px;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-area {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .top-header {
+        position: relative;
+        min-height: 65px;
+        padding: 12px 16px;
+    }
+
+    .top-header h5 {
+        font-size: 16px;
+    }
+
+    .top-header p {
+        font-size: 11px;
+    }
+
+    .header-user {
+        gap: 8px;
+    }
+
+    #loggedInUser {
+        display: none;
+    }
+
+    .header-user .btn {
+        padding: 7px 11px;
+        font-size: 11px;
+    }
+
+    .dashboard-content {
+        padding: 20px 15px 28px;
+    }
+
+    .statistics-row > div {
+        width: 50%;
+        max-width: 50%;
     }
 
     .dashboard-card {
         min-height: 125px;
+        padding: 13px 8px;
+    }
+
+    .dashboard-card h6 {
+        font-size: 10px;
+    }
+
+    .dashboard-card h2 {
+        font-size: 28px;
+    }
+
+    .dashboard-panel {
+        padding: 18px !important;
+    }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 576px) {
+    .sidebar-brand {
+        font-size: 14px;
+    }
+
+    .sidebar-menu {
+        gap: 4px;
+        padding: 9px;
+    }
+
+    .sidebar-link {
+        padding: 7px 8px;
+        font-size: 10px;
+    }
+
+    .sidebar-link i {
+        width: 15px;
+        font-size: 12px;
+    }
+
+    .dashboard-content {
+        padding: 17px 12px 24px;
+    }
+
+    .section-heading {
+        font-size: 21px;
+    }
+
+    .dashboard-panel {
+        padding: 15px !important;
+        margin-bottom: 19px !important;
+    }
+
+    .dashboard-panel h4 {
+        font-size: 18px;
+    }
+
+    .dashboard-panel h5 {
+        font-size: 16px;
+    }
+
+    .dashboard-card {
+        min-height: 115px;
+    }
+
+    .dashboard-card h6 {
+        font-size: 9px;
+    }
+
+    .dashboard-card h2 {
+        font-size: 26px;
     }
 
     .upload-drop-zone {
-        min-height: 160px;
-        padding: 12px;
+        min-height: 155px;
+        padding: 11px;
     }
 
     .selected-file-item {
@@ -584,5 +955,18 @@ li {
 
     .table {
         min-width: 850px;
+    }
+}
+
+/* VERY SMALL SCREENS */
+
+@media (max-width: 380px) {
+    .statistics-row > div {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .header-user .btn {
+        padding: 7px 9px;
     }
 }

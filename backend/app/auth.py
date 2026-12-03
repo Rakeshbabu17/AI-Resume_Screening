@@ -17,13 +17,21 @@ from .models import User
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
-# Password hashing
+
+# =====================================
+# PASSWORD HASHING
+# =====================================
+
 pwd_context = CryptContext(
     schemes=["bcrypt"],
     deprecated="auto"
 )
 
-# JWT configuration
+
+# =====================================
+# JWT CONFIGURATION
+# =====================================
+
 SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = "HS256"
 
@@ -138,9 +146,10 @@ def get_current_user(
             algorithms=[ALGORITHM]
         )
 
-        email: Optional[str] = payload.get("sub")
+        subject = payload.get("sub")
+        user_id_claim = payload.get("uid")
 
-        if email is None:
+        if subject is None:
             raise HTTPException(
                 status_code=401,
                 detail="Invalid authentication token"
@@ -152,7 +161,27 @@ def get_current_user(
             detail="Invalid or expired authentication token"
         )
 
-    user = db.query(User).filter(User.email == email).first()
+    # New tokens use permanent user_id.
+    # Old tokens continue using email for compatibility.
+
+    if user_id_claim is not None:
+        try:
+            user_id = int(user_id_claim)
+        except (ValueError, TypeError):
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid user identity in token"
+            )
+
+        user = db.query(User).filter(
+            User.user_id == user_id
+        ).first()
+
+    else:
+        # Legacy email-based token support
+        user = db.query(User).filter(
+            User.email == subject
+        ).first()
 
     if user is None or not user.is_active:
         raise HTTPException(
@@ -195,8 +224,10 @@ def register_user(
     try:
         db.commit()
         db.refresh(new_user)
+
     except Exception:
         db.rollback()
+
         raise HTTPException(
             status_code=500,
             detail="Could not create the account"
@@ -243,7 +274,10 @@ def login_user(
         )
 
     access_token = create_access_token(
-        data={"sub": user.email}
+        data={
+            "sub": user.email,
+            "uid": str(user.user_id)
+        }
     )
 
     return {
@@ -309,8 +343,10 @@ def change_password(
 
     try:
         db.commit()
+
     except Exception:
         db.rollback()
+
         raise HTTPException(
             status_code=500,
             detail="Could not update password"
@@ -348,8 +384,10 @@ def update_profile(
     try:
         db.commit()
         db.refresh(current_user)
+
     except Exception:
         db.rollback()
+
         raise HTTPException(
             status_code=500,
             detail="Could not update profile"
