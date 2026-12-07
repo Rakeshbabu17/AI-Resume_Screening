@@ -11,12 +11,14 @@ def extract_email(text):
     return match.group(0) if match else None
 
 
+
 def extract_phone(text):
     match = re.search(
-        r"(?<!\d)(?:\+91[\s-]?)?[6-9]\d{9}(?!\d)",
+        r"(?<!\d)(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)",
         text
     )
     return match.group(0) if match else None
+
 
 
 def extract_name(text):
@@ -29,13 +31,47 @@ def extract_name(text):
     if not lines:
         return None
 
-    first_line = lines[0]
+    ignored_keywords = {
+        "resume",
+        "curriculum",
+        "vitae",
+        "profile",
+        "skills",
+        "technical",
+        "experience",
+        "education",
+        "projects",
+        "summary",
+        "test",
+        "edge-case",
+        "contact"
+    }
 
-    if "@" in first_line or re.search(r"\d{6,}", first_line):
-        return None
+    for line in lines[:10]:
 
-    if len(first_line.split()) <= 5 and len(first_line) <= 60:
-        return first_line
+        # Ignore email addresses and phone numbers
+        if "@" in line or re.search(r"\d", line):
+            continue
+
+        # Ignore headings and section labels
+        if any(
+            keyword in line.lower()
+            for keyword in ignored_keywords
+        ):
+            continue
+
+        words = line.split()
+
+        # Candidate names should contain 2–4 words
+        if not 2 <= len(words) <= 4:
+            continue
+
+        # Allow alphabetic names, including hyphens and apostrophes
+        if re.fullmatch(
+            r"[A-Za-z][A-Za-z.'-]*(?:\s+[A-Za-z][A-Za-z.'-]*){1,3}",
+            line
+        ):
+            return line
 
     return None
 
