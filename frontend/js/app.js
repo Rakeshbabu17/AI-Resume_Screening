@@ -66,15 +66,35 @@ document.addEventListener("DOMContentLoaded", async function () {
         return fallback;
     }
 
-    function formatDate(value) {
-        if (!value) return "Not available";
+    
 
-        const date = new Date(value);
+function formatDate(value) {
+    if (!value) return "Not available";
 
-        return Number.isNaN(date.getTime())
-            ? "Not available"
-            : date.toLocaleString();
-    }
+    // Render timestamps without a timezone are treated as UTC.
+    const normalizedValue =
+        typeof value === "string" &&
+        !/(Z|[+-]\d{2}:?\d{2})$/i.test(value)
+            ? `${value}Z`
+            : value;
+
+    const date = new Date(normalizedValue);
+
+    return Number.isNaN(date.getTime())
+        ? "Not available"
+        : date.toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true
+        });
+}
+
+
 
     function createCell(row, value, options = {}) {
         const cell = document.createElement("td");
@@ -176,6 +196,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     // SCREEN NAVIGATION
     // ==========================================
 
+    
     const screenConfiguration = {
         dashboard: {
             id: "dashboardScreen",
@@ -233,13 +254,14 @@ document.addEventListener("DOMContentLoaded", async function () {
             selectedScreen.hidden = false;
             selectedScreen.classList.add("active");
         }
-
+    
         sidebarLinks.forEach(link => {
             link.classList.toggle(
                 "active",
                 link.dataset.screen === screenName
             );
         });
+    
 
         if (pageTitle) {
             pageTitle.textContent = configuration.title;
@@ -248,6 +270,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (pageDescription) {
             pageDescription.textContent = configuration.description;
         }
+    
 
         if (screenName === "resumes") loadResumes();
         if (screenName === "candidates") loadCandidates();
@@ -260,12 +283,37 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
+    // Navigate when a sidebar link is clicked.
     sidebarLinks.forEach(link => {
         link.addEventListener("click", function (event) {
             event.preventDefault();
-            showScreen(this.dataset.screen);
+
+            const screenName = this.dataset.screen;
+
+            if (window.location.hash !== `#${screenName}`) {
+                window.location.hash = screenName;
+            } else {
+                showScreen(screenName);
+            }
         });
     });
+
+
+    // Support browser Back and Forward navigation.
+    window.addEventListener("hashchange", function () {
+        const screenName = window.location.hash.substring(1);
+        showScreen(
+            screenConfiguration[screenName] ? screenName : "dashboard"
+        );
+    });
+
+    // Open the screen specified in the URL.
+    const initialScreen = window.location.hash.substring(1);
+
+    showScreen(
+        screenConfiguration[initialScreen] ? initialScreen : "dashboard"
+    );
+
 
 
     // ==========================================
@@ -2068,7 +2116,5 @@ document.addEventListener("DOMContentLoaded", async function () {
     updateSelectedFilesDisplay();
 
     checkBackendConnection();
-
-    showScreen("dashboard");
 
 });
